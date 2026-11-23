@@ -1,0 +1,21 @@
+{
+  "name": "NULLBANK - Quarkus Microservices (Java 21)",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bullseye",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": "true"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [8080, 8081, 5432, 5433],
+  "postCreateCommand": "openssl genrsa -out /tmp/rsaPrivateKey.pem 2048 && openssl pkcs8 -topk8 -nocrypt -inform pem -in /tmp/rsaPrivateKey.pem -outform pem -out finance-service/src/main/resources/privateKey.pem && openssl rsa -in /tmp/rsaPrivateKey.pem -pubout -outform pem -out finance-service/src/main/resources/publicKey.pem && cp finance-service/src/main/resources/publicKey.pem analytics-service/src/main/resources/publicKey.pem && rm -f /tmp/rsaPrivateKey.pem",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "redhat.vscode-quarkus"
+      ]
+    }
+  }
+}

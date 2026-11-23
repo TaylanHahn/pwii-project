@@ -1,0 +1,19 @@
+target/
+*.class
+
+# Package files
+*.jar
+*.war
+
+# Quarkus
+.quarkus/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Logs and OS
+*.log
+.DS_Store
+Thumbs.db
