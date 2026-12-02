@@ -36,6 +36,7 @@ public class AuthService {
     @Inject
     MeterRegistry meterRegistry;
 
+    /* Cria o usuario já salvando a senha com Bcrypt e vincula ao plano FREE na mesma transação, assim toda conta nova já nasce com uma assinatura ativa */ 
     @Transactional
     public UserProfileResponse register(RegisterRequest request) {
         if (userRepository.findByEmail(request.email()).isPresent()) {
@@ -68,6 +69,7 @@ public class AuthService {
         );
     }
 
+    /* Valida e-mail e senha e assina o JWT usando a privateKey.pem configurada no properties. */
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new ApiException(401, "Credenciais inválidas."));

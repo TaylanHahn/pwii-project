@@ -42,6 +42,7 @@ public class TransactionService {
                 .toList();
     }
 
+    /* Registra a movimentação validando antes se o tipo é válido e se a categoria informada pertence ao usuário autenticado */ 
     @Transactional
     public TransactionResponse create(Long userId, TransactionRequest request) {
         String normalizedType = validateType(request.type());
@@ -95,6 +96,7 @@ public class TransactionService {
         transactionRepository.delete(tx);
     }
 
+    // Soma todas as receitas e despesas do usuário para o relatorio
     public SummaryResponse getSummary(Long userId) {
         List<Transaction> transactions = transactionRepository.listByUserId(userId);
 

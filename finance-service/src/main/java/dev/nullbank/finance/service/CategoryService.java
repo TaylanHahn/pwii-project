@@ -58,6 +58,7 @@ public class CategoryService {
         return new CategoryResponse(category.getId(), category.getName(), category.getDescription());
     }
 
+    // antes de excluir vê se já existem transações nessa categoria
     @Transactional
     public void delete(Long userId, Long categoryId) {
         Category category = categoryRepository.findByIdAndUserId(categoryId, userId)

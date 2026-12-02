@@ -40,6 +40,7 @@ public class SubscriptionService {
         return toResponse(sub);
     }
 
+    /* Faz a troca de plano (FREE ou PRO) na assinatura do usuário. Como o analytics-service consulta o /subscriptions/me em tempo real, o acesso aos relatórios já muda na hora */
     @Transactional
     public SubscriptionResponse changeSubscription(Long userId, SubscriptionRequest request) {
         Plan plan = planRepository.findByCode(request.planCode().trim())

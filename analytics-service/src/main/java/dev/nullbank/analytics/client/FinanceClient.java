@@ -12,6 +12,8 @@ import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 import java.util.List;
 
+/* Interface do REST Client para conversar com o finance-service.
+O @RegisterClientHeaders junto com propagateHeaders=Authorization repassa o JWT do usuário nas chamadas internas */
 @RegisterRestClient(configKey = "finance-api")
 @RegisterClientHeaders
 @Produces(MediaType.APPLICATION_JSON)

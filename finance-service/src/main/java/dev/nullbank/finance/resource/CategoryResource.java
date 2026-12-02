@@ -13,6 +13,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import java.util.List;
 
+/* O @RolesAllowed("USER") trava toda a classe para exigir JWT válido com o papel USER. O ID do user vem do jwt.getSubject() para ninguém mexer nos dados de outra conta */
 @Path("/categories")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

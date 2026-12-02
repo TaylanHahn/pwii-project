@@ -15,12 +15,14 @@ public class FinanceHealthCheck {
     @Inject
     PlanRepository planRepository;
 
+    // Sonda de Liveness: só confirma se o serviço está respondendo
     @Produces
     @Liveness
     public HealthCheck liveness() {
         return () -> HealthCheckResponse.named("finance-service-liveness").up().build();
     }
 
+    /*Sonda de Readiness: testa a conexão com o finance_db e garante que os 2 planos (FREE e PRO) foram carregados pelo import.sql*/ 
     @Produces
     @Readiness
     public HealthCheck readiness() {

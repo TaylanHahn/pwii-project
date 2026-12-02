@@ -36,6 +36,7 @@ public class AnalyticsService {
     @Inject
     MeterRegistry meterRegistry;
 
+    /* Orquestra a geração do relatório com tolerância a falhas: Timeout limita a espera, Retry tenta novamente e CircuitBreaker evita sobrecarregar o finance-service se ele cair. */
     @Transactional
     @Timeout(2500)
     @Retry(maxRetries = 2, delay = 300, abortOn = ApiException.class)
@@ -44,7 +45,7 @@ public class AnalyticsService {
     public ReportSnapshotResponse generateReport(Long userId) {
         LOG.infof("Iniciando geração de relatório analítico para userId=%d", userId);
 
-        // Etapa 1: Valida assinatura em tempo real no Finance Service
+        // Etapa 1 - Valida assinatura no Finance Service
         SubscriptionClientDto subscription = financeClient.getMySubscription();
         if (subscription == null || !"PRO".equalsIgnoreCase(subscription.planCode())) {
             meterRegistry.counter("nullbank.analytics.reports.denied").increment();
@@ -53,11 +54,11 @@ public class AnalyticsService {
             throw new ApiException(403, "Acesso negado: o serviço de relatórios financeiros é exclusivo para assinantes do plano PRO.");
         }
 
-        // Etapa 2: Extrai resumo de caixa e lista de transações do Finance Service
+        // Etapa 2 - Pega o resumo de caixa e lista de transações do Finance Service
         SummaryClientDto summary = financeClient.getSummary();
         List<TransactionClientDto> transactions = financeClient.getTransactions();
 
-        // Etapa 3: Processa cálculos analíticos próprios (gasto por categoria, maior despesa e taxa de poupança)
+        // Etapa 3 - Processa os cálculos (gasto por categoria, maior despesa e taxa de poupança)
         Map<String, BigDecimal> expensesByCategory = transactions.stream()
                 .filter(t -> "EXPENSE".equalsIgnoreCase(t.type()))
                 .collect(Collectors.groupingBy(
@@ -83,7 +84,7 @@ public class AnalyticsService {
                     .divide(summary.totalIncome(), 2, RoundingMode.HALF_UP);
         }
 
-        // Etapa 4: Salva o histórico no Analytics DB (report_snapshots)
+        // Etapa 4 - Salva o histórico no Analytics DB
         ReportSnapshot snapshot = new ReportSnapshot();
         snapshot.userId = userId;
         snapshot.totalIncome = summary.totalIncome();
@@ -103,6 +104,7 @@ public class AnalyticsService {
         return toResponse(snapshot, expensesByCategory);
     }
 
+    // Método de fallback chamado pelo SmallRye Fault Tolerance quando o finance-service está fora ou estoura o timeout, devolvendo 503 com uma mensagem amigavel em vez de quebrar a requisicao
     public ReportSnapshotResponse generateReportFallback(Long userId, Throwable cause) {
         meterRegistry.counter("nullbank.analytics.reports.fallback").increment();
         LOG.errorf("Fallback acionado para userId=%d devido a falha na comunicação com o Finance Service: %s",

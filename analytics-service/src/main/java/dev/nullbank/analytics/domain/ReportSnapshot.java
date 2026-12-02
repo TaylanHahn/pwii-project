@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/* Entidade do analytics_db usando Active Record (PanacheEntityBase).
+Os bancos são isolados, então o userId fica salvo só como referência numérica, sem FK para o finance_db */
 @Entity
 @Table(name = "report_snapshots")
 public class ReportSnapshot extends PanacheEntityBase {
@@ -15,7 +17,7 @@ public class ReportSnapshot extends PanacheEntityBase {
     public Long id;
 
     @Column(name = "user_id", nullable = false)
-    public Long userId; // Referência externa ao usuário do Finance DB (sem FK)
+    public Long userId; // Referencia externa ao usuário do Finance DB
 
     @Column(name = "total_income", nullable = false, precision = 15, scale = 2)
     public BigDecimal totalIncome;

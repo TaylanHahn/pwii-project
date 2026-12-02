@@ -11,12 +11,14 @@ import org.eclipse.microprofile.health.Readiness;
 @ApplicationScoped
 public class AnalyticsHealthCheck {
 
+    // Sonda de Liveness: indica que o serviço subiu e está ativo
     @Produces
     @Liveness
     public HealthCheck liveness() {
         return () -> HealthCheckResponse.named("analytics-service-liveness").up().build();
     }
 
+    // Sonda de Readiness: testa a consulta ao analytics_db antes de marcar como pronto
     @Produces
     @Readiness
     public HealthCheck readiness() {

@@ -11,6 +11,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import java.util.List;
 
+/* Protegido com @RolesAllowed("USER") usando a mesma publicKey.pem do finance-service. O userId vem direto do JWT para garantir que cada usuário só gere e consulte os próprios relatórios */
 @Path("/analytics/reports")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

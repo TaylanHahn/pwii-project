@@ -17,6 +17,7 @@ public class AuthResource {
     @Inject
     AuthService authService;
 
+    /* Como o usuário ainda não tem token JWT nessa etapa, as rotas de cadastro e login ficam abertas com @PermitAll no Quarkus Security */
     @POST
     @Path("/register")
     @PermitAll
