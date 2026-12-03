@@ -75,7 +75,11 @@ mvn -f analytics-service/pom.xml test
 
 ---
 
-## Como Testar o Fluxo Completo (`curl`)
+## Como Testar o Fluxo Completo
+
+> Prefere usar um cliente HTTP visual (**Flashpost**, **Thunder Client**, **Insomnia** ou **Postman**)? Veja o passo a passo com todos os JSONs prontos para copiar em **[testes-sugeridos.md](./testes-sugeridos.md)**.
+
+### Via terminal (`curl`)
 
 ### 1. Registrar usuário e salvar o token JWT
 ```bash
