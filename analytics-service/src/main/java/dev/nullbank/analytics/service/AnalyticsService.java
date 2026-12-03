@@ -96,7 +96,7 @@ public class AnalyticsService {
         snapshot.biggestExpenseAmount = biggestExpense != null ? biggestExpense.amount() : BigDecimal.ZERO;
         snapshot.expensesByCategory = serializeCategoryMap(expensesByCategory);
         snapshot.generatedAt = LocalDateTime.now();
-        snapshot.persist();
+        persistSnapshot(snapshot);
 
         meterRegistry.counter("nullbank.analytics.reports.generated").increment();
         LOG.infof("Relatório gerado e salvo com sucesso: snapshotId=%d, userId=%d", snapshot.id, userId);
@@ -104,7 +104,8 @@ public class AnalyticsService {
         return toResponse(snapshot, expensesByCategory);
     }
 
-    // Método de fallback chamado pelo SmallRye Fault Tolerance quando o finance-service está fora ou estoura o timeout, devolvendo 503 com uma mensagem amigavel em vez de quebrar a requisicao
+    // Método de fallback chamado pelo SmallRye Fault Tolerance quando o finance-service está fora
+    // ou estoura o timeout, devolvendo 503 com uma mensagem amigável em vez de quebrar a requisição
     public ReportSnapshotResponse generateReportFallback(Long userId, Throwable cause) {
         meterRegistry.counter("nullbank.analytics.reports.fallback").increment();
         LOG.errorf("Fallback acionado para userId=%d devido a falha na comunicação com o Finance Service: %s",
@@ -114,9 +115,17 @@ public class AnalyticsService {
     }
 
     public List<ReportSnapshotResponse> listHistory(Long userId) {
-        return ReportSnapshot.listByUserId(userId).stream()
+        return findSnapshotsByUserId(userId).stream()
                 .map(s -> toResponse(s, deserializeCategoryMap(s.expensesByCategory)))
                 .toList();
+    }
+
+    protected void persistSnapshot(ReportSnapshot snapshot) {
+        snapshot.persist();
+    }
+
+    protected List<ReportSnapshot> findSnapshotsByUserId(Long userId) {
+        return ReportSnapshot.listByUserId(userId);
     }
 
     private ReportSnapshotResponse toResponse(ReportSnapshot s, Map<String, BigDecimal> categoryMap) {
